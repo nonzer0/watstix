@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "watstix",
+  "project_id": "197dfdf6-b3f8-4b74-9b6d-9c0cb054122b"
+}
