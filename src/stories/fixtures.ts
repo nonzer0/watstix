@@ -139,3 +139,12 @@ export const samplePhases: InterviewPhase[] = [
     updated_at: '2026-10-19T15:00:00Z',
   },
 ];
+
+const paragraph =
+  'You will design, build, and operate the systems that every engineer at the company relies on to ship: build tooling, continuous integration, deployment pipelines, and the internal service template. You will work closely with product teams to understand where they lose time and remove that friction.';
+
+/** A posting long enough to push later content several screens down. */
+export const longDescription = Array.from(
+  { length: 12 },
+  (_, i) => `${i + 1}. ${paragraph}`
+).join('\n\n');

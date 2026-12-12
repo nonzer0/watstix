@@ -25,23 +25,32 @@
   }
 }
 
+/*
+ * < 900px:     one column; properties, then interview phases above the
+ *              description.
+ * 900–1099px:  two columns; phases above the description, properties right.
+ * >= 1100px:   three columns; phases left, properties right. 1100px keeps
+ *              the centre column at >= ~28rem inside --layout-wide.
+ */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'header'
-    'sidebar'
+    'properties'
+    'phases'
     'main';
   column-gap: var(--space-xl);
 }
 
 @media (min-width: 900px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) 17rem;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      'header sidebar'
-      'main sidebar';
+      'header properties'
+      'phases properties'
+      'main properties';
   }
 
   .sidebar {
@@ -49,6 +58,43 @@
     top: calc(var(--topbar-height) + var(--space-lg));
     align-self: start;
   }
+
+  .phases {
+    max-width: 44rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns:
+      var(--sidebar-width) minmax(0, 1fr)
+      var(--sidebar-width);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'phases header properties'
+      'phases main properties';
+  }
+
+  .phases {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-lg));
+    align-self: start;
+    max-height: calc(100dvh - var(--topbar-height) - 2 * var(--space-lg));
+    margin-bottom: 0;
+    /* Room for focus rings and the timeline's negative margins. */
+    margin-inline: calc(-1 * var(--space-sm));
+    padding-inline: var(--space-sm);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Interview phases sidebar */
+
+.phases {
+  grid-area: phases;
+  min-width: 0;
 }
 
 .main {
@@ -107,7 +153,7 @@
 /* Properties sidebar */
 
 .sidebar {
-  grid-area: sidebar;
+  grid-area: properties;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
