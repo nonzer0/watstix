@@ -794,8 +794,11 @@ Columns:
 3. **Setup Node.js** (`jdx/mise-action@v4`, version from `mise.toml`)
 4. **Install dependencies** (`pnpm install`)
 5. **Install Playwright** (`pnpm exec playwright install chromium`)
-6. **Build** (`pnpm run build`)
-7. **Test & Coverage** (`pnpm run test --run`)
+6. **Lint** (`pnpm run lint`)
+7. **Type check** (`pnpm run typecheck`)
+8. **Build** (`pnpm run build`)
+9. **Test & Coverage** (`pnpm run test --run`)
+10. **Upload coverage** (`codecov/codecov-action@v4`, runs even on failure; never fails CI)
 
 **Requirements for PRs**:
 
