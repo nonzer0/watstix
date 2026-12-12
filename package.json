@@ -52,7 +52,7 @@
     "husky": "^9.1.7",
     "jsdom": "^27.2.0",
     "lint-staged": "^16.2.7",
-    "playwright": "^1.57.0",
+    "playwright": "^1.66.0",
     "postcss": "^8.4.35",
     "prettier": "^3.7.2",
     "storybook": "10.1.9",
