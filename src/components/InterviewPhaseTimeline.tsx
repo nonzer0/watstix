@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import type { InterviewPhase } from '../types/types';
+import { sortPhasesChronologically } from '../utils/phaseOrder';
 import InterviewPhaseCard from './InterviewPhaseCard';
 import styles from './InterviewPhaseTimeline.module.css';
 
@@ -16,7 +17,7 @@ export default function InterviewPhaseTimeline({
   onEdit,
   onDelete,
 }: InterviewPhaseTimelineProps) {
-  const sortedPhases = [...phases].sort((a, b) => a.sort_order - b.sort_order);
+  const sortedPhases = sortPhasesChronologically(phases);
 
   return (
     <div className={styles.timeline}>
