@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import JobDetail from './JobDetail';
@@ -86,6 +86,43 @@ describe('JobDetail', () => {
 
     await screen.findByRole('heading', { name: 'Engineer' });
     expect(document.querySelector('a[href^="javascript"]')).toBeNull();
+  });
+
+  it('shows interview phases in their own landmark, in date order, before the description', async () => {
+    vi.mocked(jobService.getJobById).mockResolvedValue(
+      makeJob({ id: 'j1', job_description: 'A long posting' })
+    );
+    vi.mocked(interviewPhaseService.getPhasesByJobId).mockResolvedValue([
+      {
+        ...phase('late', 'j1'),
+        title: 'Onsite',
+        interview_date: '2026-10-20T15:00:00Z',
+        sort_order: 0,
+      },
+      { ...phase('undated', 'j1'), title: 'Hiring manager', sort_order: 1 },
+      {
+        ...phase('early', 'j1'),
+        title: 'Recruiter screen',
+        interview_date: '2026-10-10T15:00:00Z',
+        sort_order: 2,
+      },
+    ]);
+
+    renderAt('/job/j1');
+
+    const phases = await screen.findByRole('complementary', {
+      name: /interview process/i,
+    });
+    const titles = within(phases)
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('button')?.textContent);
+    expect(titles).toEqual(['Recruiter screen', 'Onsite', 'Hiring manager']);
+
+    const description = screen.getByText('A long posting');
+    expect(
+      phases.compareDocumentPosition(description) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it('shows a not-found state for a missing job', async () => {

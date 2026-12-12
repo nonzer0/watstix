@@ -87,9 +87,7 @@
 
 .title {
   font-weight: var(--font-weight-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .outcome {
@@ -131,6 +129,7 @@
 .meta {
   font-size: var(--font-size-xs);
   color: var(--text-faint);
+  overflow-wrap: anywhere;
 }
 
 .details {
@@ -139,6 +138,7 @@
   gap: var(--space-sm);
   margin-top: var(--space-sm);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 
   & p {
     color: var(--text-muted);

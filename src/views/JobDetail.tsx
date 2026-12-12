@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, Pencil, Trash2 } from 'lucide-react';
@@ -33,6 +33,7 @@ export default function JobDetail() {
   const [editingJob, setEditingJob] = useState<JobApplication | null>(null);
   const [editingPhase, setEditingPhase] = useState<InterviewPhase | null>(null);
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const phasesHeadingId = useId();
 
   const jobs = useStore.use.jobs();
   const phases = useStore.use.interviewPhases();
@@ -168,6 +169,24 @@ export default function JobDetail() {
           <p className={styles.company}>{job.company_name}</p>
         </header>
 
+        <aside
+          className={`${styles.section} ${styles.phases}`}
+          aria-labelledby={phasesHeadingId}
+        >
+          <h2 id={phasesHeadingId}>
+            Interview process
+            {jobPhases.length > 0 && (
+              <span className={styles.count}>{jobPhases.length}</span>
+            )}
+          </h2>
+          <InterviewPhaseTimeline
+            phases={jobPhases}
+            onAdd={() => setEditingPhase({} as InterviewPhase)}
+            onEdit={setEditingPhase}
+            onDelete={handleDeletePhase}
+          />
+        </aside>
+
         <article className={styles.main}>
           <section className={styles.section}>
             <h2>Description</h2>
@@ -185,21 +204,6 @@ export default function JobDetail() {
             ) : (
               <p className={styles.empty}>No notes.</p>
             )}
-          </section>
-
-          <section className={styles.section}>
-            <h2>
-              Interview process
-              {jobPhases.length > 0 && (
-                <span className={styles.count}>{jobPhases.length}</span>
-              )}
-            </h2>
-            <InterviewPhaseTimeline
-              phases={jobPhases}
-              onAdd={() => setEditingPhase({} as InterviewPhase)}
-              onEdit={setEditingPhase}
-              onDelete={handleDeletePhase}
-            />
           </section>
         </article>
 

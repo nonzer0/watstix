@@ -125,6 +125,7 @@ watstix/
 │   │   ├── jobFilters.ts        # Filter / search / sort / counts
 │   │   ├── keyboard.ts          # Editable-target check, ⌘↵ submit
 │   │   ├── outcome.ts           # Interview outcome labels
+│   │   ├── phaseOrder.ts        # Chronological interview phase ordering
 │   │   ├── status.ts            # Status order, labels, open/closed
 │   │   ├── theme.ts             # Theme preference persistence
 │   │   └── url.ts               # safeExternalUrl / mailtoHref
@@ -540,7 +541,7 @@ The project uses CSS Modules + CSS custom properties (design tokens). No Tailwin
 1. **`src/index.css`** — Reset; body font, size, colour and background from tokens.
 
 2. **`src/tokens.css`** — All design tokens as CSS custom properties on `:root`. Use these for all styling — no raw values:
-   - **Layout**: `--layout-narrow`, `--layout-wide`, `--topbar-height`, `--row-height`
+   - **Layout**: `--layout-narrow`, `--layout-wide`, `--sidebar-width`, `--topbar-height`, `--row-height`
    - **Spacing**: `--space-2xs` … `--space-xl`
    - **Border radius**: `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`
    - **Icon sizes**: `--icon-xs` … `--icon-xl`
@@ -1112,6 +1113,7 @@ export default function MyComponent({ prop }: { prop: string }) { }
 **Key Principles**: Security First • Simplicity Over Complexity • Type Safety • Test Coverage
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:cdcea925 -->
+
 ## Beads Issue Tracker
 
 This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
@@ -1149,6 +1151,7 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 2. **Run quality gates** (if code changed) - Tests, linters, builds
 3. **Update issue status** - Close finished work, update in-progress items
 4. **Handle git/sync by active profile**:
+
    ```bash
    # Conservative/minimal/default: report status and proposed commands; wait for approval.
    git status
@@ -1158,9 +1161,11 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
    git push
    git status
    ```
+
 5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
 
 **Critical rules:**
+
 - Explicit user or orchestrator instructions override this Beads block.
 - Do not commit or push without clear authority from the active profile or the current user request.
 - If a required sync or push is blocked, stop and report the exact command and error.
