@@ -791,7 +791,7 @@ Columns:
 
 1. **Checkout code**
 2. **Setup pnpm** (action-setup@v4)
-3. **Setup Node.js** (from `.node-version` file)
+3. **Setup Node.js** (`jdx/mise-action@v4`, version from `mise.toml`)
 4. **Install dependencies** (`pnpm install`)
 5. **Install Playwright** (`pnpm exec playwright install chromium`)
 6. **Build** (`pnpm run build`)
