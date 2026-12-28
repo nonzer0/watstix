@@ -927,6 +927,10 @@ If you discover a security vulnerability:
    - Run `pnpm lint` to check for ESLint issues
    - Fix any linting errors before committing
 
+7. **Filing beads issues**
+   - File follow-up or discovered work with `bd create` without asking
+   - Label every issue you create `agent-filed` (`-l agent-filed`) so the user can triage them with `bd list --label agent-filed`
+
 ### Common Tasks
 
 #### Adding a new route/view
@@ -1111,6 +1115,36 @@ export default function MyComponent({ prop }: { prop: string }) { }
 - UI overhaul: dense table, command palette, shortcuts, native dialogs, toasts, light/dark themes, enforced a11y in Storybook (October 2026)
 
 **Key Principles**: Security First • Simplicity Over Complexity • Type Safety • Test Coverage
+
+## Beads ↔ Linear
+
+Beads is the source of truth; Linear (team `NON`, project "watstix") mirrors it one-way via push. Each bead's `external_ref` links its Linear issue.
+
+| Script                        | Purpose                                                                                                                                                                                       |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/linear-sync.sh`      | `bd linear sync --push` + `linear-links.py` in one step (`--dry-run` passes through). Loads `LINEAR_API_KEY` from `.env`                                                                      |
+| `scripts/linear-sync-hook.sh` | Claude Code `PostToolUse` hook (`.claude/settings.json`): after a mutating `bd` command, runs `linear-sync.sh` detached and coalesced. Log: `.git/linear-sync/log`                            |
+| `scripts/linear-links.py`     | Puts synced beads in the Linear project and mirrors bd `blocks`/`relates-to` deps and parents as Linear relations (bd's push does not). Idempotent; `--dry-run` to preview. Run with `uv run` |
+
+**Issue lifecycle — "Done" means merged into `main`:**
+
+| bd status            | Linear state | When                                              |
+| -------------------- | ------------ | ------------------------------------------------- |
+| `backlog` (custom)   | Backlog      | Not yet committed to; still listed by `bd ready`  |
+| `open`               | Todo         | Not started                                       |
+| `in_progress`        | In Progress  | Claimed (`bd update <id> --claim`)                |
+| `in_review` (custom) | In Review    | Implemented, on a branch / PR, **not yet merged** |
+| `closed`             | Done         | **Merged into `main`** — only then `bd close`     |
+
+Do not `bd close` unmerged work: use `bd update <id> --status in_review`. Dependents stay blocked until the blocker is closed, which is intended. Mappings live in bd config (`linear.state_map.*`, `linear.outbound_state_map.{open,backlog,in_progress,in_review,closed}`, `status.custom=in_review,backlog:active`).
+
+`bd linear sync --push` only pushes beads that changed since the last push; edit the bead (or the Linear issue directly) to correct an unchanged one.
+
+**Keeping Linear current:**
+
+- In Claude Code this is automatic: the `PostToolUse` hook syncs after any `bd create/update/close/dep/...`. Check `.git/linear-sync/log` if Linear looks stale.
+- Other agents/humans: run `scripts/linear-sync.sh` after changing beads (and at session close).
+- Linear-only edits are not pulled back; make changes in beads.
 
 ## Non-Interactive Shell Commands
 
