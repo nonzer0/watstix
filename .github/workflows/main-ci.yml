@@ -30,6 +30,11 @@ jobs:
 
       - name: Building
         run: pnpm run build
+        env:
+          # The production build refuses to run without these (config/requireEnv.ts).
+          # CI only checks that the app builds; deploys must supply real values.
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
 
       - name: Testing & Coverage
         run: pnpm run test --run
