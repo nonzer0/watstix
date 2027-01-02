@@ -1,4 +1,5 @@
 import type { JobApplication, Status, StatusFilter } from '../types/types';
+import { compareCalendarDates, compareInstants } from './dates';
 import { STATUS_FILTERS, STATUS_ORDER } from './status';
 
 export type SortKey =
@@ -56,10 +57,12 @@ function compareJobs(a: JobApplication, b: JobApplication, key: SortKey) {
   if (key === 'status') {
     return STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
   }
+  if (key === 'application_date') {
+    return compareCalendarDates(a.application_date, b.application_date);
+  }
+  if (key === 'updated_at') return compareInstants(a.updated_at, b.updated_at);
   const left = a[key] ?? '';
   const right = b[key] ?? '';
-  // ISO date strings order correctly as strings.
-  if (DATE_KEYS.has(key)) return left < right ? -1 : left > right ? 1 : 0;
   return left.localeCompare(right, undefined, { sensitivity: 'base' });
 }
 

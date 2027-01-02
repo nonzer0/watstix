@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/react-vite';
 import { sb } from 'storybook/test';
 import { applyTheme, isThemePreference } from '../src/utils/theme';
+// Installs only where the browser lacks a native Temporal.
+import 'temporal-polyfill/global';
 
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';

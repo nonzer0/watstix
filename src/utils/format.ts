@@ -1,46 +1,58 @@
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+import {
+  localTimeZone,
+  temporal,
+  toLocalDate,
+  toLocalDateTime,
+  type Temporal,
+} from './dates';
 
-/**
- * Date-only strings (YYYY-MM-DD) are calendar dates, not instants; parsing
- * them with `new Date()` treats them as UTC midnight and can shift the day.
+/*
+ * Display formatting for stored date values. Accepts either a calendar date
+ * ("YYYY-MM-DD") or an ISO instant; see dates.ts for the distinction.
+ * Invalid or missing values format as ''.
  */
-export function parseDate(value: string): Date {
-  if (DATE_ONLY.test(value)) {
-    const [year, month, day] = value.split('-').map(Number);
-    return new Date(year, month - 1, day);
-  }
-  return new Date(value);
-}
 
 /** "Oct 14" within the current year, "Oct 14, 2025" otherwise. */
-export function formatShortDate(value: string, now: Date = new Date()): string {
-  const date = parseDate(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
-  });
-}
-
-export function formatLongDate(value: string): string {
-  const date = parseDate(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
-export function formatDateTime(value: string): string {
-  const date = parseDate(value);
-  if (Number.isNaN(date.getTime())) return '';
+export function formatShortDate(
+  value: string | null | undefined,
+  timeZone: string = localTimeZone(),
+  today: Temporal.PlainDate = temporal().Now.plainDateISO(timeZone)
+): string {
+  const date = toLocalDate(value, timeZone);
+  if (!date) return '';
   return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
+    ...(date.year === today.year ? {} : { year: 'numeric' }),
   });
+}
+
+/** "Oct 14, 2026". */
+export function formatLongDate(
+  value: string | null | undefined,
+  timeZone: string = localTimeZone()
+): string {
+  return (
+    toLocalDate(value, timeZone)?.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }) ?? ''
+  );
+}
+
+/** "Oct 15, 2026, 1:00 PM" in `timeZone`; instants only. */
+export function formatDateTime(
+  value: string | null | undefined,
+  timeZone: string = localTimeZone()
+): string {
+  return (
+    toLocalDateTime(value, timeZone)?.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }) ?? ''
+  );
 }

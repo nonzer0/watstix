@@ -37,6 +37,7 @@
 
 - **lucide-react 0.344.0** - Icon library
 - **Geist / Geist Mono** (`@fontsource-variable/*`) - UI and tabular-numeral fonts
+- **Temporal** (`temporal-polyfill`, loaded only where the browser lacks native Temporal) - Dates and times
 
 ### Testing & Quality
 
@@ -106,7 +107,8 @@ watstix/
 │   │   ├── useJobActions.ts     # Shared delete / status-change behaviour
 │   │   └── useModalDialog.ts    # showModal + focus management
 │   ├── lib/                     # External library integrations
-│   │   └── supabase.ts          # Supabase client setup
+│   │   ├── supabase.ts          # Supabase client setup
+│   │   └── temporal.ts          # Loads the Temporal polyfill when needed
 │   ├── services/                # Business logic & API calls
 │   │   ├── interviewPhaseService.ts
 │   │   ├── jobPostingService.ts
@@ -121,7 +123,8 @@ watstix/
 │   ├── stories/                 # Storybook stories (+ fixtures.ts, storyProviders.tsx)
 │   ├── utils/                   # Pure helpers (each with a .test.ts)
 │   │   ├── commandSearch.ts     # Fuzzy ranking for the palette
-│   │   ├── format.ts            # Date formatting (date-only strings parsed as local)
+│   │   ├── dates.ts             # Temporal-based parsing, conversion, comparison
+│   │   ├── format.ts            # Date display formatting
 │   │   ├── jobFilters.ts        # Filter / search / sort / counts
 │   │   ├── keyboard.ts          # Editable-target check, ⌘↵ submit
 │   │   ├── outcome.ts           # Interview outcome labels
@@ -572,6 +575,15 @@ The project uses CSS Modules + CSS custom properties (design tokens). No Tailwin
 - Dark values live in `tokens.css` twice: under `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) }` and under `:root[data-theme='dark']`. Keep the two blocks identical.
 - Components never branch on theme; they only reference semantic tokens.
 - The preference (`system` | `light` | `dark`) lives in `src/store/themeStore.ts`, is persisted by `src/utils/theme.ts` (localStorage, wrapped in try/catch), and is applied as `data-theme` on `<html>` before first render in `main.tsx`. `system` removes the attribute.
+
+### Dates and times
+
+- Use `src/utils/dates.ts` (Temporal) for all date logic; do not use `Date`, `Date.parse`, `toISOString()` or string comparison on date values.
+- Two kinds of stored value, never mixed: **calendar dates** (`YYYY-MM-DD`, e.g. `application_date`) are `Temporal.PlainDate` and have no time zone; **instants** (timestamptz, e.g. `interview_date`, `created_at`) are `Temporal.Instant` and are shown in the user's time zone.
+- Form inputs: `todayISO()` for a `type="date"` default; `toDateTimeLocalValue` / `fromDateTimeLocalValue` for `type="datetime-local"`.
+- Display: `formatShortDate` / `formatLongDate` / `formatDateTime` in `src/utils/format.ts`.
+- Time-zone-dependent functions take the zone as a parameter (default: system zone); tests pin it instead of relying on the machine's zone. `dates.polyfill.test.ts` reruns the date tests against the polyfill, since Node has native Temporal but some browsers do not.
+- Runtime code reads Temporal via `temporal()` (global); import the `Temporal` namespace only as a type.
 
 ### Dialogs, confirmations and toasts
 
