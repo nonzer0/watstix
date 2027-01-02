@@ -8,6 +8,7 @@ import { STATUS_LABELS, STATUS_ORDER } from '../utils/status';
 import { MOD_KEY_LABEL, submitOnModEnter } from '../utils/keyboard';
 import Dialog from './Dialog';
 import styles from './JobApplicationForm.module.css';
+import { todayISO } from '../utils/dates';
 
 interface JobApplicationFormProps {
   jobToEdit: JobApplication | null;
@@ -30,8 +31,7 @@ export default function JobApplicationForm({
     job_posting_link: jobApp?.job_posting_link || '',
     location: jobApp?.location || '',
     salary_range: jobApp?.salary_range || '',
-    application_date:
-      jobApp?.application_date || new Date().toISOString().split('T')[0],
+    application_date: jobApp?.application_date || todayISO(),
     status: jobApp?.status || 'applied',
     contact_person: jobApp?.contact_person || '',
     contact_email: jobApp?.contact_email || '',
