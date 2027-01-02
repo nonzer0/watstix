@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { OUTCOME_LABELS, OUTCOMES } from '../utils/outcome';
 import { MOD_KEY_LABEL, submitOnModEnter } from '../utils/keyboard';
 import Dialog from './Dialog';
+import { fromDateTimeLocalValue, toDateTimeLocalValue } from '../utils/dates';
 
 interface InterviewPhaseFormProps {
   phaseToEdit: InterviewPhase | null;
@@ -29,9 +30,7 @@ export default function InterviewPhaseForm({
   const [formData, setFormData] = useState({
     title: phase?.title || '',
     description: phase?.description || '',
-    interview_date: phase?.interview_date
-      ? new Date(phase.interview_date).toISOString().slice(0, 16)
-      : '',
+    interview_date: toDateTimeLocalValue(phase?.interview_date),
     interviewer_names: phase?.interviewer_names?.join(', ') || '',
     notes: phase?.notes || '',
     outcome: phase?.outcome || 'pending',
@@ -53,9 +52,7 @@ export default function InterviewPhaseForm({
       const phaseData = {
         title: formData.title,
         description: formData.description,
-        interview_date: formData.interview_date
-          ? new Date(formData.interview_date).toISOString()
-          : undefined,
+        interview_date: fromDateTimeLocalValue(formData.interview_date),
         interviewer_names,
         notes: formData.notes,
         outcome: formData.outcome,
