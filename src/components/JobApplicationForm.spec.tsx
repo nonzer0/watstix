@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import JobApplicationForm from './JobApplicationForm';
 import { jobPostingService } from '../services/jobPostingService';
+import { todayISO } from '../utils/dates';
 
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'user-1' } }),
@@ -9,6 +10,11 @@ vi.mock('../contexts/AuthContext', () => ({
 
 vi.mock('../services/jobPostingService', () => ({
   jobPostingService: { parseJobPosting: vi.fn() },
+}));
+
+vi.mock('../utils/dates', async (importActual) => ({
+  ...(await importActual<typeof import('../utils/dates')>()),
+  todayISO: vi.fn(() => '2026-10-21'),
 }));
 
 vi.mock('../lib/supabase', () => ({
@@ -123,5 +129,21 @@ describe('JobApplicationForm autofill', () => {
         screen.getByText(/couldn't find structured job details/i)
       ).toBeInTheDocument();
     });
+  });
+});
+
+describe('JobApplicationForm applied-on default', () => {
+  it("defaults to today's date in the local time zone", () => {
+    vi.mocked(todayISO).mockReturnValue('2027-01-04');
+
+    render(
+      <JobApplicationForm
+        jobToEdit={null}
+        onSuccess={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText(/applied on/i)).toHaveValue('2027-01-04');
   });
 });
